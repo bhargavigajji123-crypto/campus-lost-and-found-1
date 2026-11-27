@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Lost & Found</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Campus Lost & Found</h1>
+        <p>Find what you lost. Return what you found.</p>
+    </header>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#report">Report Item</a>
+        <a href="#items">Lost & Found Items</a>
+    </nav>
+
+    <section id="home" class="hero">
+        <h2>Welcome to Our Campus Portal</h2>
+        <p>Lost something on campus? Let's help you find it!</p>
+        <a href="#report" class="btn">Report an Item</a>
+    </section>
+
+    <section id="report">
+        <h2>Report Lost / Found Item</h2>
+        <form id="itemForm">
+            <input type="text" id="itemName" placeholder="Item Name" required>
+
+            <select id="itemType" required>
+                <option value="">Select Type</option>
+                <option value="Lost">Lost</option>
+                <option value="Found">Found</option>
+            </select>
+
+            <input type="text" id="location" placeholder="Location" required>
+<label for="itemImage">Upload Item Image:</label>
+<input type="file" id="itemImage" accept="image/*">
+            <textarea id="description" placeholder="Description" required></textarea>
+
+            <button type="submit">Submit Report</button>
+        </form>
+    </section>
+
+    
+<section id="items">
+    <h2>Recently Reported Items</h2>
+
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="Search items..."
+    >
+
+    <select id="filterType">
+        <option value="All">All Items</option>
+        <option value="Lost">Lost Items</option>
+        <option value="Found">Found Items</option>
+    </select>
+
+    <div id="itemList"></div>
+</section>
+
+
+    <footer>
+        <p>© 2026 Campus Lost & Found Portal</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
