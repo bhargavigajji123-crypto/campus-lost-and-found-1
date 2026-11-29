@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const multer = require("multer");
 const cors = require("cors");
 const path = require("path");
+const fs = require("fs");
 require("dotenv").config();
 
 const app = express();
@@ -15,33 +16,25 @@ app.use(express.urlencoded({ extended: true }));
 // Serve frontend files
 app.use(express.static(__dirname));
 
-// Upload folder setup
-const fs = require("fs");
-const path = require("path");
-
-// Create uploads folder if it does not exist
+// Create uploads folder
 const uploadDir = path.join(__dirname, "uploads");
 
 if (!fs.existsSync(uploadDir)) {
     fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-// Multer storage configuration
+// Multer storage
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
         cb(null, uploadDir);
     },
-
     filename: function (req, file, cb) {
         const uniqueName = Date.now() + path.extname(file.originalname);
         cb(null, uniqueName);
     }
 });
 
-// File upload configuration
-const upload = multer({
-    storage: storage
-});
+const upload = multer({ storage: storage });
 
 // Serve uploaded images
 app.use("/uploads", express.static(uploadDir));
@@ -79,7 +72,7 @@ app.get("/api/items", async (req, res) => {
     }
 });
 
-// Add item
+// Add item with image
 app.post("/api/items", upload.single("image"), async (req, res) => {
     try {
         const newItem = await Item.create({
