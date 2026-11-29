@@ -1,27 +1,33 @@
+
 const express = require("express");
 const mongoose = require("mongoose");
 const multer = require("multer");
 const cors = require("cors");
+const path = require("path");
 require("dotenv").config();
 
 const app = express();
-const path = require("path");
 
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Serve frontend files
+app.use(express.static(__dirname));
+
+// Upload folder
 const storage = multer.diskStorage({
-    destination: function(req, file, cb) {
+    destination: function (req, file, cb) {
         cb(null, path.join(__dirname, "uploads"));
     },
-    filename: function(req, file, cb) {
+    filename: function (req, file, cb) {
         cb(null, Date.now() + path.extname(file.originalname));
     }
 });
 
-const upload = multer({
-    storage: storage
-});
-app.use(cors());
-app.use(express.json());
-app.use("/uploads", express.static("uploads"));
+const upload = multer({ storage: storage });
+
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
 // Item Schema
 const itemSchema = new mongoose.Schema({
@@ -31,20 +37,22 @@ const itemSchema = new mongoose.Schema({
     description: String,
     image: String
 });
+
 const Item = mongoose.model("Item", itemSchema);
 
-// Test API
+// Homepage
 app.get("/", (req, res) => {
-    res.send("Campus Lost and Found Backend is Running!");
+    res.sendFile(path.join(__dirname, "index.html"));
 });
 
+// Test API
 app.get("/api/test", (req, res) => {
     res.json({
         message: "Backend connected successfully!"
     });
 });
 
-// Get all items from MongoDB
+// Get all items
 app.get("/api/items", async (req, res) => {
     try {
         const items = await Item.find();
@@ -54,7 +62,7 @@ app.get("/api/items", async (req, res) => {
     }
 });
 
-// Save item to MongoDB
+// Add item
 app.post("/api/items", upload.single("image"), async (req, res) => {
     try {
         const newItem = await Item.create({
@@ -69,14 +77,12 @@ app.post("/api/items", upload.single("image"), async (req, res) => {
             message: "Item added successfully!",
             item: newItem
         });
-
     } catch (error) {
-        res.status(500).json({
-            message: error.message
-        });
+        res.status(500).json({ message: error.message });
     }
 });
-// Delete item from MongoDB
+
+// Delete item
 app.delete("/api/items/:id", async (req, res) => {
     try {
         const deletedItem = await Item.findByIdAndDelete(req.params.id);
@@ -91,7 +97,7 @@ app.delete("/api/items/:id", async (req, res) => {
     }
 });
 
-// Edit item in MongoDB
+// Edit item
 app.put("/api/items/:id", async (req, res) => {
     try {
         const updatedItem = await Item.findByIdAndUpdate(
@@ -124,10 +130,12 @@ const PORT = process.env.PORT || 5000;
 mongoose.connect(process.env.MONGO_URI)
     .then(() => {
         console.log("MongoDB connected successfully!");
+
         app.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);
         });
     })
     .catch(error => {
         console.log("MongoDB connection error:", error);
+        process.exit(1);
     });
