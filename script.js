@@ -4,7 +4,8 @@ const itemList = document.getElementById("itemList");
 const searchInput = document.getElementById("searchInput");
 const filterType = document.getElementById("filterType");
 
-const API_URL = "http://127.0.0.1:5000/api/items";
+// Render backend URL
+const API_URL = "/api/items";
 
 let allItems = [];
 
@@ -41,24 +42,26 @@ function displayItems() {
         // Display image
         if (item.image) {
             const image = document.createElement("img");
-            image.src = `http://127.0.0.1:5000${item.image}`;
-            image.alt = item.itemName;
+            image.src = item.image.startsWith("http")
+                ? item.image
+                : item.image;
+            image.alt = item.itemName || "Item image";
             image.width = 150;
             card.appendChild(image);
         }
 
         // Item details
         const heading = document.createElement("h3");
-        heading.textContent = item.itemName;
+        heading.textContent = item.itemName || "";
 
         const typeText = document.createElement("p");
-        typeText.textContent = "Type: " + item.type;
+        typeText.textContent = "Type: " + (item.type || "");
 
         const locationText = document.createElement("p");
-        locationText.textContent = "Location: " + item.location;
+        locationText.textContent = "Location: " + (item.location || "");
 
         const descText = document.createElement("p");
-        descText.textContent = item.description;
+        descText.textContent = item.description || "";
 
         card.append(heading, typeText, locationText, descText);
 
@@ -79,7 +82,7 @@ function displayItems() {
                 const result = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(result.message);
+                    throw new Error(result.message || "Delete failed");
                 }
 
                 alert("Item deleted successfully!");
@@ -127,7 +130,7 @@ function displayItems() {
                 const result = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(result.message);
+                    throw new Error(result.message || "Update failed");
                 }
 
                 alert("Item updated successfully!");
@@ -218,3 +221,4 @@ itemForm.addEventListener("submit", async function(event) {
 
 // Load items when website opens
 loadItems();
+
