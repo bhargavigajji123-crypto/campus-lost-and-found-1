@@ -15,19 +15,36 @@ app.use(express.urlencoded({ extended: true }));
 // Serve frontend files
 app.use(express.static(__dirname));
 
-// Upload folder
+// Upload folder setup
+const fs = require("fs");
+const path = require("path");
+
+// Create uploads folder if it does not exist
+const uploadDir = path.join(__dirname, "uploads");
+
+if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+}
+
+// Multer storage configuration
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
-        cb(null, path.join(__dirname, "uploads"));
+        cb(null, uploadDir);
     },
+
     filename: function (req, file, cb) {
-        cb(null, Date.now() + path.extname(file.originalname));
+        const uniqueName = Date.now() + path.extname(file.originalname);
+        cb(null, uniqueName);
     }
 });
 
-const upload = multer({ storage: storage });
+// File upload configuration
+const upload = multer({
+    storage: storage
+});
 
-app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+// Serve uploaded images
+app.use("/uploads", express.static(uploadDir));
 
 // Item Schema
 const itemSchema = new mongoose.Schema({
